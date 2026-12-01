@@ -1,13 +1,15 @@
 @import "tailwindcss";
 
-@import url('https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap");
 
 @theme {
-
-  --color-primary: #181A2A;
-  --color-secondary: #4B6BFB;
-  --color-accent: #F6F6F7 ;
+  --color-primary: #181a2a;
+  --color-secondary: #4b6bfb;
+  --color-accent: #f6f6f7;
 }
-body{
-    font-family: "Work Sans", sans-serif;
+.container-section {
+  @apply max-w-7xl container mx-auto py-6  px-4 sm:px-6 lg:px-8;
+}
+body {
+  font-family: "Work Sans", sans-serif;
 }
