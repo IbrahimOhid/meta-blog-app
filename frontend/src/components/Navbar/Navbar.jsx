@@ -1,32 +1,16 @@
 import { useId, useState } from "react";
-import { IoIosArrowDown, IoIosSearch, IoMdClose } from "react-icons/io";
-import { CiMenuFries } from "react-icons/ci";
-
-import { FaDiscord } from "react-icons/fa";
-import { TbBrandGithubFilled } from "react-icons/tb";
+import { createPortal } from "react-dom";
 import { NavLink } from "react-router-dom";
-import { FaMoon, FaSun } from "react-icons/fa";
-
-
+import { IoIosSearch, IoMdClose } from "react-icons/io";
+import { CiMenuFries } from "react-icons/ci";
+import { FaDiscord, FaMoon, FaSun, FaWhatsapp } from "react-icons/fa";
+import { TbBrandGithubFilled } from "react-icons/tb";
 
 const defaultLinks = [
-  {
-    label: "Home",
-    path: "/",
-  },
-  {
-    label: "About us",
-    path: "about",
-   
-  },
-  {
-    label: "Blogs",
-    path: "blogs",
-  },
-  {
-    label: "Contact",
-    path: "contact",
-  },
+  { label: "Home", path: "/" },
+  { label: "About us", path: "/about" },
+  { label: "Blogs", path: "/blogs" },
+  { label: "Contact", path: "/contact" },
 ];
 
 const defaultSocialLinks = [
@@ -34,351 +18,339 @@ const defaultSocialLinks = [
   { label: "GitHub", href: "#", icon: TbBrandGithubFilled },
 ];
 
-
-
-function HighlightList({ highlights: items = [], className = "" }) {
-  if (!items.length) return null;
-
-  return (
-    <ul className={className}>
-      {items.map(({ label, icon: HighlightIcon, iconClassName = "" }) => (
-        <li
-          key={label}
-          className="flex min-w-0 items-center gap-3 text-sm font-medium text-slate-700 dark:text-slate-200"
-        >
-          <span
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${iconClassName}`}
-          >
-            <HighlightIcon aria-hidden="true" className="h-5 w-5" />
-          </span>
-          <span>{label}</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-
-function SearchForm({ onSearch, placeholder, label, mobile = false }) {
+function SearchForm({
+  onSearch,
+  placeholder = "Search...",
+  label = "Search",
+  className = "",
+}) {
   const handleSubmit = (event) => {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const query = formData.get("q");
-    onSearch?.(typeof query === "string" ? query.trim() : "");
+
+    if (typeof query === "string") onSearch?.(query.trim());
   };
 
   return (
     <form
       role="search"
       onSubmit={handleSubmit}
-      className={`relative ${mobile ? "w-full" : "hidden w-48 xl:block"}`}
+      className={`relative w-full ${className}`}
     >
       <IoIosSearch
         aria-hidden="true"
-        className="pointer-events-none absolute left-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400"
+        className="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
       />
       <input
         type="search"
         name="q"
         aria-label={label}
         placeholder={placeholder}
-        className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-3 text-sm text-slate-700 outline-none transition-all duration-200 placeholder:text-slate-400 hover:border-slate-300 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-500/10 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800"
+        className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 pl-11 text-sm font-medium text-slate-700 outline-none transition placeholder:font-normal placeholder:text-slate-400 hover:border-emerald-300 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:bg-slate-800"
       />
     </form>
   );
 }
 
-
 export default function Navbar({
-  
   links = defaultLinks,
   socialLinks = defaultSocialLinks,
   onSearch,
   searchPlaceholder = "Search...",
   searchLabel = "Search",
   menuLabel = "Open navigation menu",
-
+  whatsappHref,
+  whatsappLabel = "Chat on WhatsApp",
 }) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [openSection, setOpenSection] = useState(null);
+  const [isDarkMode, setIsDarkMode] = useState(
+    () =>
+      typeof document !== "undefined" &&
+      document.documentElement.classList.contains("dark"),
+  );
   const mobileMenuId = useId();
 
-  const closeMobileMenu = () => {
-    setMobileSidebarOpen(false);
-    setOpenSection(null);
+  const closeMobileMenu = () => setMobileSidebarOpen(false);
+  const toggleDarkMode = () => {
+    const nextTheme = !isDarkMode;
+    setIsDarkMode(nextTheme);
+
+    // Apply the theme directly in the user interaction.
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("dark", nextTheme);
+    }
   };
 
-  const [isDarkMode, setIsDarkMode] = useState(false);
-  const toggleDarkMode = ()=>{ setIsDarkMode(!isDarkMode)}
+  const handleDrawerKeyDown = (event) => {
+    if (event.key === "Escape") closeMobileMenu();
+  };
 
   return (
-    <header
-      className={`sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] backdrop-blur-xl container-section`}
-    >
-      <nav
-        aria-label="Main navigation"
-        className="relative flex items-center justify-between gap-4 "
-      >
-        {/* Brand */}
-        <NavLink
-          to={"/"}
-          aria-label="Go to homepage"
-          className="flex min-w-0 shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 "
+    <>
+      <header className="container-section sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 shadow-sm shadow-slate-900/[0.03] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-950/95">
+        <nav
+          aria-label="Main navigation"
+          className="relative flex min-h-[72px] items-center justify-between gap-4"
         >
-          <img
-            src="/logo.png"
-            alt="Company logo"
-            className="h-10 w-auto max-w-[150px] object-contain"
-          />
-        </NavLink>
-
-        {/* Desktop navigation — tablet and mobile use the drawer below. */}
-        <ul className="hidden items-center gap-1 lg:flex">
-          {links.map(({ label, path }) => (
-            <li key={label} className="group relative">
-              <NavLink
-                to={path}
-                className="inline-flex min-h-10 items-center gap-1 rounded-xl px-3.5 text-sm font-semibold  transition-colors duration-200 hover:text-secondary"
-              >
-                {label}
-              </NavLink>
-            </li>
-          ))}
-        </ul>
-
-        {/* Desktop actions */}
-        <div className="hidden items-center gap-3 lg:flex">
-          <div className="relative">
-            <input
-              className="appearance-none border-2 pl-10 border-gray-300 hover:border-gray-400 transition-colors  w-full py-2 px-3 text-gray-800 leading-tight focus:outline-none focus:ring-purple-600 focus:border-purple-600 focus:shadow-outline rounded-full"
-              id="username"
-              type="text"
-              placeholder="Search..."
+          {/* Brand */}
+          <NavLink
+            to="/"
+            aria-label="Go to homepage"
+            className="flex min-w-0 shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-4 dark:focus-visible:ring-offset-slate-950"
+          >
+            <img
+              src="/logo.png"
+              alt="Company logo"
+              className="h-10 w-auto max-w-[160px] object-contain"
             />
-            <div className="absolute right-0 inset-y-0 flex items-center">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="-ml-1 mr-3 h-5 w-5 text-gray-400 hover:text-gray-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M6 18L18 6M6 6l12 12"
-                />
-              </svg>
-            </div>
-            <div className="absolute left-0 inset-y-0 flex items-center">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                className="h-6 w-6 ml-3 text-gray-400 hover:text-gray-500"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                />
-              </svg>
-            </div>
-          </div>
-          <div>
-            <button onClick={toggleDarkMode} class="h-6 w-6 rounded-lg text-center bg-slate-200 mx-auto ">
+          </NavLink>
+
+          {/* Desktop navigation */}
+          <ul className="hidden items-center gap-1 lg:flex">
+            {links.map(({ label, path, href }) => (
+              <li key={label}>
+                <NavLink
+                  to={path ?? href ?? "/"}
+                  end={(path ?? href) === "/"}
+                  className={({ isActive }) =>
+                    `inline-flex min-h-10 items-center rounded-xl px-3.5 text-sm font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                      isActive
+                        ? "bg-emerald-50 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-300"
+                        : "text-slate-600 hover:bg-emerald-50 hover:text-emerald-800 dark:text-slate-300 dark:hover:bg-slate-900 dark:hover:text-emerald-300"
+                    }`
+                  }
+                >
+                  {label}
+                </NavLink>
+              </li>
+            ))}
+          </ul>
+
+          {/* Desktop actions */}
+          <div className="hidden items-center gap-3 lg:flex">
+            <SearchForm
+              onSearch={onSearch}
+              placeholder={searchPlaceholder}
+              label={searchLabel}
+              className="hidden w-44 xl:block"
+            />
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              aria-label={
+                isDarkMode ? "Switch to light mode" : "Switch to dark mode"
+              }
+              aria-pressed={isDarkMode}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-emerald-500/40 dark:hover:bg-slate-800 dark:hover:text-emerald-300"
+            >
               {isDarkMode ? (
-                <FaMoon className="text-slate-900" />
+                <FaSun aria-hidden="true" className="h-[18px] w-[18px]" />
               ) : (
-                <FaSun className="text-yellow-400" />
+                <FaMoon aria-hidden="true" className="h-[18px] w-[18px]" />
               )}
             </button>
           </div>
-        </div>
 
-        {/* Mobile/tablet menu trigger */}
-        <button
-          type="button"
-          aria-label={mobileSidebarOpen ? "Close navigation menu" : menuLabel}
-          aria-expanded={mobileSidebarOpen}
-          aria-controls={mobileMenuId}
-          onClick={() => setMobileSidebarOpen((open) => !open)}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
-        >
-          {mobileSidebarOpen ? (
-            <IoMdClose aria-hidden="true" className="h-6 w-6" />
-          ) : (
-            <CiMenuFries aria-hidden="true" className="h-6 w-6" />
-          )}
-        </button>
-      </nav>
-
-      {/* Mobile/tablet overlay */}
-      {mobileSidebarOpen && (
-        <button
-          type="button"
-          aria-label="Close navigation menu"
-          onClick={closeMobileMenu}
-          className="fixed inset-0 z-[55] cursor-default bg-slate-950/40 backdrop-blur-[2px] lg:hidden"
-        />
-      )}
-
-      {/* Mobile/tablet drawer */}
-      <aside
-        id={mobileMenuId}
-        aria-label="Mobile navigation"
-        aria-hidden={!mobileSidebarOpen}
-        className={`fixed inset-y-0 right-0 z-[60] flex w-[min(88vw,390px)] flex-col border-l border-slate-200 bg-white shadow-2xl shadow-slate-950/20 transition-transform duration-300 ease-out lg:hidden dark:border-slate-800 dark:bg-slate-950 ${
-          mobileSidebarOpen
-            ? "visible translate-x-0"
-            : "invisible translate-x-full"
-        }`}
-      >
-        <div className="flex h-[72px] shrink-0 items-center justify-between border-b border-slate-200 px-5 dark:border-slate-800">
-          <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white">
-            Navigation
-          </span>
+          {/* Mobile and tablet menu trigger */}
           <button
             type="button"
-            onClick={closeMobileMenu}
-            aria-label="Close navigation menu"
-            className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:hover:bg-slate-800 dark:hover:text-white"
+            aria-label={mobileSidebarOpen ? "Close navigation menu" : menuLabel}
+            aria-expanded={mobileSidebarOpen}
+            aria-controls={mobileMenuId}
+            onClick={() => setMobileSidebarOpen((open) => !open)}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition-colors hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 lg:hidden dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            <IoMdClose aria-hidden="true" className="h-6 w-6" />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto overscroll-contain p-5">
-          <SearchForm
-            mobile
-            onSearch={onSearch}
-            placeholder={searchPlaceholder}
-            label={searchLabel}
-          />
-
-          <p className="mb-3 mt-6 px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-            Explore
-          </p>
-
-          {/* Two-column grid keeps menu tiles balanced on phones and tablets. */}
-          <ul className="grid grid-cols-2 items-start gap-3">
-            {links.map(
-              ({
-                label,
-                href,
-                dropdown,
-                icon: LinkIcon,
-                iconClassName = "",
-              }) => {
-                const isOpen = openSection === label;
-                const sectionId = `${mobileMenuId}-${label
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, "-")}`;
-
-                return (
-                  <li
-                    key={label}
-                    className={`min-w-0 ${isOpen ? "col-span-2" : "col-span-1"}`}
-                  >
-                    {dropdown ? (
-                      <div
-                        className={`overflow-hidden rounded-2xl border transition-colors duration-200 ${
-                          isOpen
-                            ? "border-blue-200 bg-blue-50/60 dark:border-blue-500/30 dark:bg-blue-500/10"
-                            : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-                        }`}
-                      >
-                        <button
-                          type="button"
-                          aria-expanded={isOpen}
-                          aria-controls={sectionId}
-                          onClick={() => setOpenSection(isOpen ? null : label)}
-                          className="flex min-h-[108px] w-full flex-col items-center justify-center gap-2 px-3 py-4 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500"
-                        >
-                          <span
-                            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconClassName}`}
-                          >
-                            {LinkIcon ? (
-                              <LinkIcon
-                                aria-hidden="true"
-                                className="h-[22px] w-[22px]"
-                              />
-                            ) : (
-                              <span className="text-lg font-bold">
-                                {label.slice(0, 1)}
-                              </span>
-                            )}
-                          </span>
-                          <span className="flex w-full items-center justify-center gap-1 text-sm font-semibold text-slate-700 dark:text-slate-100">
-                            <span className="truncate">{label}</span>
-                            <IoIosArrowDown
-                              aria-hidden="true"
-                              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                                isOpen ? "rotate-180" : ""
-                              }`}
-                            />
-                          </span>
-                        </button>
-                      </div>
-                    ) : (
-                      <a
-                        href={href}
-                        onClick={closeMobileMenu}
-                        className="flex min-h-[108px] flex-col items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-4 text-center transition-all duration-200 hover:border-blue-200 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/30 dark:hover:bg-slate-800"
-                      >
-                        <span
-                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${iconClassName}`}
-                        >
-                          {LinkIcon ? (
-                            <LinkIcon
-                              aria-hidden="true"
-                              className="h-[22px] w-[22px]"
-                            />
-                          ) : (
-                            <span className="text-lg font-bold">
-                              {label.slice(0, 1)}
-                            </span>
-                          )}
-                        </span>
-                        <span className="max-w-full truncate text-sm font-semibold text-slate-700 dark:text-slate-100">
-                          {label}
-                        </span>
-                      </a>
-                    )}
-                  </li>
-                );
-              },
+            {mobileSidebarOpen ? (
+              <IoMdClose aria-hidden="true" className="h-6 w-6" />
+            ) : (
+              <CiMenuFries aria-hidden="true" className="h-6 w-6" />
             )}
-          </ul>
+          </button>
+        </nav>
+      </header>
 
-          {socialLinks.length > 0 && (
-            <div className="mt-7 border-t border-slate-200 pt-5 dark:border-slate-800">
-              <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
-                Connect with us
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {socialLinks.map(({ label, href, icon: SocialIcon }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    onClick={closeMobileMenu}
-                    aria-label={label}
-                    target={href.startsWith("http") ? "_blank" : undefined}
-                    rel={href.startsWith("http") ? "noreferrer" : undefined}
-                    className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 transition-colors hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
-                  >
-                    <SocialIcon aria-hidden="true" className="h-4 w-4" />
-                    {label}
-                  </a>
-                ))}
+      {/* Portal keeps the mobile/tablet drawer outside header stacking contexts. */}
+      {typeof document !== "undefined" &&
+        createPortal(
+          <>
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              aria-hidden={!mobileSidebarOpen}
+              tabIndex={mobileSidebarOpen ? 0 : -1}
+              onClick={closeMobileMenu}
+              onKeyDown={handleDrawerKeyDown}
+              className={`fixed inset-0 z-[9998] touch-none bg-slate-950/55 backdrop-blur-[3px] transition-opacity duration-300 lg:hidden ${
+                mobileSidebarOpen
+                  ? "visible opacity-100"
+                  : "invisible pointer-events-none opacity-0"
+              }`}
+            />
+
+            <aside
+              id={mobileMenuId}
+              role="dialog"
+              aria-modal="true"
+              aria-hidden={!mobileSidebarOpen}
+              aria-label="Mobile and tablet navigation"
+              onKeyDown={handleDrawerKeyDown}
+              className={`fixed inset-y-0 right-0 z-[9999] flex h-[100dvh] w-[min(90vw,480px)] flex-col border-l border-slate-200 bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl shadow-slate-950/20 transition-transform duration-300 ease-out dark:border-slate-800 dark:bg-slate-950 lg:hidden ${
+                mobileSidebarOpen
+                  ? "visible translate-x-0"
+                  : "invisible translate-x-full"
+              }`}
+            >
+              {/* Drawer heading */}
+              <div className="flex min-h-[76px] shrink-0 items-center justify-between border-b border-slate-200 px-5 sm:px-7 dark:border-slate-800">
+                <span className="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                  Navigation
+                </span>
+                <button
+                  type="button"
+                  onClick={closeMobileMenu}
+                  aria-label="Close navigation menu"
+                  tabIndex={mobileSidebarOpen ? 0 : -1}
+                  className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:bg-emerald-500/10 dark:text-emerald-300 dark:hover:bg-emerald-500/20"
+                >
+                  <IoMdClose aria-hidden="true" className="h-6 w-6" />
+                </button>
               </div>
-            </div>
-          )}
-        </div>
-      </aside>
-    </header>
+
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-6 sm:px-7 sm:py-8">
+                <SearchForm
+                  onSearch={onSearch}
+                  placeholder={searchPlaceholder}
+                  label={searchLabel}
+                />
+
+                <div className="mb-4 mt-7 flex items-center justify-between px-1">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                    Explore
+                  </p>
+                  <span className="text-[11px] font-medium text-slate-400">
+                    {links.length} links
+                  </span>
+                </div>
+
+                {/* One full-width navigation block per row on phones and tablets. */}
+                <ul className="flex flex-col gap-3">
+                  {links.map(
+                    ({
+                      label,
+                      path,
+                      href,
+                      icon: LinkIcon,
+                      iconClassName = "",
+                      badge,
+                    }) => (
+                      <li key={label} className="w-full">
+                        <NavLink
+                          to={path ?? href ?? "/"}
+                          end={(path ?? href) === "/"}
+                          onClick={closeMobileMenu}
+                          tabIndex={mobileSidebarOpen ? 0 : -1}
+                          className={({ isActive }) =>
+                            `group flex min-h-[76px] w-full items-center justify-start gap-4 rounded-[20px] border px-4 py-3 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-950 sm:min-h-[82px] sm:px-5 ${
+                              isActive
+                                ? "border-emerald-950 bg-emerald-950 text-white shadow-lg shadow-emerald-950/15 dark:border-emerald-800 dark:bg-emerald-900"
+                                : "border-slate-100 bg-white text-slate-700 hover:border-emerald-100 hover:bg-emerald-50/60 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-emerald-800/60 dark:hover:bg-slate-800"
+                            }`
+                          }
+                        >
+                          {({ isActive }) => (
+                            <>
+                              <span
+                                className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[17px] transition-colors ${
+                                  isActive
+                                    ? "bg-lime-400 text-emerald-950"
+                                    : "bg-lime-100 text-emerald-800 group-hover:bg-lime-200 dark:bg-lime-400/10 dark:text-lime-300 dark:group-hover:bg-lime-400/20"
+                                } ${iconClassName}`}
+                              >
+                                {LinkIcon ? (
+                                  <LinkIcon
+                                    aria-hidden="true"
+                                    className="h-6 w-6 shrink-0"
+                                  />
+                                ) : (
+                                  <span className="text-xl font-extrabold leading-none">
+                                    {label.slice(0, 1)}
+                                  </span>
+                                )}
+                              </span>
+
+                              <span className="min-w-0 flex-1 truncate text-[17px] font-bold tracking-tight sm:text-lg">
+                                {label}
+                              </span>
+
+                              {badge && (
+                                <span className="ml-auto shrink-0 rounded-full bg-rose-600 px-2.5 py-1 text-[11px] font-extrabold leading-none text-white">
+                                  {badge}
+                                </span>
+                              )}
+                            </>
+                          )}
+                        </NavLink>
+                      </li>
+                    ),
+                  )}
+                </ul>
+
+                {whatsappHref && (
+                  <div className="mt-8 rounded-[22px] border border-lime-200 bg-lime-50/80 p-4 dark:border-lime-500/20 dark:bg-lime-500/5 sm:p-5">
+                    <a
+                      href={whatsappHref}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={closeMobileMenu}
+                      className="flex min-h-[60px] w-full items-center justify-center gap-3 rounded-full bg-lime-400 px-5 py-3 text-center text-base font-extrabold text-emerald-950 shadow-sm transition hover:bg-lime-300 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-lime-400/30"
+                    >
+                      <FaWhatsapp
+                        aria-hidden="true"
+                        className="h-6 w-6 shrink-0"
+                      />
+                      <span>{whatsappLabel}</span>
+                    </a>
+                  </div>
+                )}
+
+                {socialLinks.length > 0 && (
+                  <div className="mt-8 border-t border-slate-200 pt-5 dark:border-slate-800">
+                    <p className="mb-3 px-1 text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">
+                      Connect with us
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {socialLinks.map(({ label, href, icon: SocialIcon }) => (
+                        <a
+                          key={label}
+                          href={href}
+                          onClick={closeMobileMenu}
+                          aria-label={label}
+                          target={
+                            href?.startsWith("http") ? "_blank" : undefined
+                          }
+                          rel={
+                            href?.startsWith("http") ? "noreferrer" : undefined
+                          }
+                          className="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 text-sm font-medium text-slate-600 transition-colors hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800"
+                        >
+                          {SocialIcon && (
+                            <SocialIcon
+                              aria-hidden="true"
+                              className="h-4 w-4 shrink-0"
+                            />
+                          )}
+                          {label}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </aside>
+          </>,
+          document.body,
+        )}
+    </>
   );
 }
