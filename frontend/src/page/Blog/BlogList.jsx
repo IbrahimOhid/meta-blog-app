@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 
 const BlogList = () => {
   const [blogs, setBlogs] = useState([]);
+  const [showBlog, setShowBlog] = useState(6);
+  const [searchTerm] = useState("");
 
   useEffect(() => {
     fetch("/blogs.json")
@@ -10,24 +12,22 @@ const BlogList = () => {
       .catch((error) => console.error("Blog Fetch Error:", error));
   }, []);
 
+  const handleShowBlog = () => {
+    setShowBlog((prev) => prev + 3);
+  };
+
+  const filterBLogs = blogs.filter(
+    (blog) =>
+      blog.title.toLowerCase().includes(searchTerm.toLocaleLowerCase()) ||
+      blog.description.toLowerCase().includes(searchTerm.toLocaleLowerCase()) ||
+      blog.author.name.toLowerCase().includes(searchTerm.toLocaleLowerCase()),
+  );
+
   return (
     <section className="container-section py-12 md:py-16">
-      {/* Section Heading */}
-      <div className="mb-8">
-        <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-blue-500">
-          Our Blog
-        </p>
-        <h2 className="text-3xl font-bold text-slate-900 md:text-4xl">
-          Latest Articles
-        </h2>
-        <p className="mt-3 text-slate-500">
-          Explore our latest articles, tutorials and insights.
-        </p>
-      </div>
-
       {/* Blog Cards */}
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {blogs.map((blog, index) => (
+        {filterBLogs.slice(0, showBlog).map((blog, index) => (
           <article
             key={`${blog._id}-${index}`}
             className="group overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
@@ -89,6 +89,16 @@ const BlogList = () => {
           </article>
         ))}
       </div>
+      {showBlog < blogs.length && (
+        <div className="mx-auto py-3 text-center">
+          <button
+            onClick={handleShowBlog}
+            className="bg-blue-700 text-white font-bold rounded-full px-4 py-2 cursor-pointer"
+          >
+            View More...
+          </button>
+        </div>
+      )}
     </section>
   );
 };
