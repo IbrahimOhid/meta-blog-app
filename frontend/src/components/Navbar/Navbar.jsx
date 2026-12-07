@@ -6,8 +6,8 @@ import { FaMoon, FaSun } from "react-icons/fa";
 
 const defaultLinks = [
   { label: "Home", path: "/" },
-  { label: "About us", path: "/about" },
   { label: "Blogs", path: "/blogs" },
+  { label: "About us", path: "/about" },
   { label: "Contact", path: "/contact" },
 ];
 

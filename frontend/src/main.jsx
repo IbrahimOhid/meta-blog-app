@@ -1,32 +1,39 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import App from "./App.jsx";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import Home from './page/Home/Home.jsx';
-import Blog from './page/Blog/Blog.jsx';
+import Home from "./page/Home/Home.jsx";
+import Blog from "./page/Blog/Blog.jsx";
+import AboutUs from "./page/AboutUs/AboutUs.jsx";
+import Contact from "./page/Contact/Contact.jsx";
+import AddBlog from "./page/AddBlog/AddBlog.jsx";
 const router = createBrowserRouter([
   {
     path: "/",
-    element: <App/>,
-    children:[
+    element: <App />,
+    children: [
       {
         path: "/",
-        element: <Home/>
+        element: <Home />,
       },
       {
         path: "/blogs",
-        element: <Blog/>
+        element: <Blog />,
+      },
+      {
+        path: "/add-blog",
+        element: <AddBlog />,
       },
       {
         path: "/about",
-        element: <div>About Us</div>
+        element: <AboutUs />,
       },
       {
         path: "/contact",
-        element: <div>Contact</div>
+        element: <Contact />,
       },
-    ]
+    ],
   },
 ]);
 

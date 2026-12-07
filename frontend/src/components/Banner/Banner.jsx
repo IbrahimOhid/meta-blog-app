@@ -1,5 +1,5 @@
 
-import { Link } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 
 import bannerImg from "../../assets/blogs/blog-0.png"
 import authorImg from "../../assets/authors/author-1.png";
@@ -11,13 +11,13 @@ const Banner = () => {
             <h1 className='text-4xl font-semibold mb-4'>Meta Blog</h1>
             <ul className='flex flex-wrap items-center justify-center gap-4'>
                 <li>
-                    <Link to="/" className='bg-secondary/10 px-2.5 py-1 rounded-full hover:text-secondary hover:underline underline-offset-4'>Home</Link>
+                    <NavLink to="/" className='bg-secondary/10 px-2.5 py-1 rounded-full hover:text-secondary hover:underline underline-offset-4'>Home</NavLink>
                 </li>
                 <li>
-                    <Link to="/add-blog" className='bg-secondary/10 px-2.5 py-1 rounded-full hover:text-secondary hover:underline underline-offset-4'>Add New Blog</Link>
+                    <NavLink to="/add-blog" className='bg-secondary/10 px-2.5 py-1 rounded-full hover:text-secondary hover:underline underline-offset-4'>Add New Blog</NavLink>
                 </li>
                 <li>
-                    <Link to="/manage-blog" className='bg-secondary/10 px-2.5 py-1 rounded-full hover:text-secondary hover:underline underline-offset-4'>Manage Blog</Link>
+                    <NavLink to="/manage-blog" className='bg-secondary/10 px-2.5 py-1 rounded-full hover:text-secondary hover:underline underline-offset-4'>Manage Blog</NavLink>
                 </li>
             </ul>
         </div>
