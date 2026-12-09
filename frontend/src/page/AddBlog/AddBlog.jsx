@@ -1,4 +1,14 @@
+import { useForm } from "react-hook-form";
 const AddBlog = () => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm({});
+
+  const onSubmit = (data) => {
+    console.log(data);
+  };
   return (
     <section className="min-h-screen bg-white px-4 py-6 sm:px-6">
       <div className="mx-auto w-full max-w-md">
@@ -7,7 +17,7 @@ const AddBlog = () => {
           Add New Blog
         </h2>
 
-        <form className="space-y-4">
+        <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
           {/* Blog Title */}
           <div>
             <label
@@ -22,6 +32,7 @@ const AddBlog = () => {
               id="blogTitle"
               name="title"
               placeholder="Blog Title"
+              {...register("blogTitle", { required: "Blog Title is required" })}
               className="h-10 w-full rounded-md border border-gray-300 px-3 text-xs text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
@@ -40,6 +51,9 @@ const AddBlog = () => {
               name="description"
               rows={4}
               placeholder="Blog Description"
+              {...register("blogDescription", {
+                required: "Blog Description is required",
+              })}
               className="w-full resize-y rounded-md border border-gray-300 px-3 py-2 text-xs text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
@@ -58,6 +72,9 @@ const AddBlog = () => {
               id="authorName"
               name="authorName"
               placeholder="Author Name"
+              {...register("authorName", {
+                required: "Author Name is required",
+              })}
               className="h-10 w-full rounded-md border border-gray-300 px-3 text-xs text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
@@ -76,6 +93,9 @@ const AddBlog = () => {
               id="authorImage"
               name="authorImage"
               placeholder="Author Image URL"
+              {...register("authorImage", {
+                required: "Author Image is required",
+              })}
               className="h-10 w-full rounded-md border border-gray-300 px-3 text-xs text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
@@ -94,14 +114,17 @@ const AddBlog = () => {
               id="blogImage"
               name="image"
               placeholder="Blog Image URL"
+              {...register("blogImage", {
+                required: "Blog Image is required",
+              })}
               className="h-10 w-full rounded-md border border-gray-300 px-3 text-xs text-gray-800 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
             />
           </div>
 
           {/* Submit Button */}
           <button
-            type="button"
-            className="rounded-md bg-blue-500 px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-blue-600 active:scale-95"
+            type="submit"
+            className="rounded-md cursor-pointer bg-blue-500 px-4 py-2.5 text-xs font-medium text-white shadow-sm transition hover:bg-blue-600 active:scale-95"
           >
             Add Blog
           </button>
