@@ -8,6 +8,9 @@ import Blog from "./page/Blog/Blog.jsx";
 import AboutUs from "./page/AboutUs/AboutUs.jsx";
 import Contact from "./page/Contact/Contact.jsx";
 import AddBlog from "./page/AddBlog/AddBlog.jsx";
+import ManageBlog from "./page/Blog/ManageBlog.jsx";
+import EditBlog from "./page/Blog/EditBlog.jsx";
+import BlogDetails from "./page/Blog/BlogDetails.jsx";
 const router = createBrowserRouter([
   {
     path: "/",
@@ -24,6 +27,18 @@ const router = createBrowserRouter([
       {
         path: "/add-blog",
         element: <AddBlog />,
+      },
+      {
+        path: "/manage-blog",
+        element: <ManageBlog/>,
+      },
+      {
+        path: "/edit/blog/:id",
+        element: <EditBlog/>
+      },
+      {
+        path: "/blog/:id",
+        element: <BlogDetails/>
       },
       {
         path: "/about",

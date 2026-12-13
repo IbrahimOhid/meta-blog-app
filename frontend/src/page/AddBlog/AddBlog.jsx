@@ -7,7 +7,16 @@ const AddBlog = () => {
   } = useForm({});
 
   const onSubmit = (data) => {
-    console.log(data);
+    const blogData = {
+      title: data.title,
+      description: data.description,
+      image: data.image,
+      author: {
+        name: data.authorName,
+        image: data.authorImage
+      },
+    };
+    console.log(blogData)
   };
   return (
     <section className="min-h-screen bg-white px-4 py-6 sm:px-6">
