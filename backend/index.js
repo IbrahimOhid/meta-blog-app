@@ -7,6 +7,8 @@ const app = express();
 const port = 3000
 
 const uri = process.env.DB_URL
+// middleware
+app.use(express.json())
 
 // router
 app.use("/blogs", blogRouters)
@@ -14,10 +16,10 @@ app.use("/blogs", blogRouters)
 // mongoose configuration
 async function main() {
   await mongoose.connect(uri); 
-
+ 
 
   app.get("/", (req, res) => {
-    res.send("Hello World!");
+    res.send("Hello World!"); 
   });
 } 
 
@@ -30,5 +32,4 @@ main()
 app.listen(port, () => {
   console.log(`Example app listening on port ${port}`);
 });
-// icoxtechnologies_db_user
-// NaL7pIlF31JpFnBp
+
