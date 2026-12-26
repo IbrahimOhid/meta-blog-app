@@ -1,14 +1,20 @@
 import { useEffect, useState } from "react";
+import axios from "axios";
 import { Link } from "react-router";
 
 const ManageBlog = () => {
   const [blogs, setBlogs] = useState([]);
-  useEffect(() => {
-    fetch("/blogs.json")
-      .then((res) => res.json())
-      .then((data) => setBlogs(data))
-      .catch((error) => console.error("Blog Fetch Error:", error));
-  }, []);
+    useEffect(() => {
+      const getAllBlogs = async () => {
+        try {
+          const response = await axios.get("http://localhost:3000/blogs");
+          setBlogs(response.data.blogs);
+        } catch (error) {
+          console.log(error);
+        }
+      };
+      getAllBlogs();
+    }, []);
   return (
     <section className="min-h-screen bg-white ">
       <div className="mx-auto container-section">

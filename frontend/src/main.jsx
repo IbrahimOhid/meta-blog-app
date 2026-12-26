@@ -33,11 +33,11 @@ const router = createBrowserRouter([
         element: <ManageBlog/>,
       },
       {
-        path: "/edit/blog/:id",
+        path: "/edit/blogs/:id",
         element: <EditBlog/>
       },
       {
-        path: "/blog/:id",
+        path: "/blogs/:id",
         element: <BlogDetails/>
       },
       {

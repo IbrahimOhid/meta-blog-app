@@ -2,11 +2,11 @@ import { Blog } from "../model/blog.model.js";
 // get all blog
 export const getAllBlogs = async (req, res) => {
   try {
-    const getBlogs = await Blog.find().sort({ createdAt: -1 });
+    const blogs = await Blog.find().sort({ createdAt: -1 });
     res.status(200).json({
       success: true,
       message: "Blog Fetched Successfully!",
-      getBlogs,
+      blogs,
     });
   } catch (error) {
     res.status(500).json({
