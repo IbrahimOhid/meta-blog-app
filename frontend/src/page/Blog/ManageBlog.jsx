@@ -15,6 +15,15 @@ const ManageBlog = () => {
       };
       getAllBlogs();
     }, []);
+    const handleDelete = (id)=>{
+      try {
+        axios.delete(`http://localhost:3000/blogs/${id}`);
+        setBlogs(blogs.filter(blog => blog._id !== id))
+      } catch (error) {
+        console.log(error)
+      }
+    }
+    
   return (
     <section className="min-h-screen bg-white ">
       <div className="mx-auto container-section">
@@ -82,8 +91,8 @@ const ManageBlog = () => {
                         </Link>
 
                         <Link
-                          to={`/blogs/${blog._id}`}
                           className="rounded-sm bg-red-500 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-red-600"
+                          onClick={() => handleDelete(blog?._id)}
                         >
                           Delete
                         </Link>

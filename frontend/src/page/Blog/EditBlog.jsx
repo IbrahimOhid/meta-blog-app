@@ -1,23 +1,60 @@
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
+import axios from "axios";
+import { useNavigate, useParams } from "react-router-dom";
 const EditBlog = () => {
+  const navigate = useNavigate();
+  const {id} = useParams();
   const {
     register,
     handleSubmit,
+    setValue, reset,
     formState: { errors },
   } = useForm({});
+  useEffect(() => {
+    const editSingleBlog = async () => {
+      try {
+        const response = await axios.get(`http://localhost:3000/blogs/${id}`);
+        const blog = response.data.blog;
+        setValue("blogTitle", blog?.title);
+        setValue("blogDescription", blog?.description);
+        setValue("blogImage", blog?.image);
+        setValue("authorName", blog?.author?.name);
+        setValue("authorImage", blog?.author?.image);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    editSingleBlog()
+  }, []);
 
-  const onSubmit = (data) => {
+
+  const onSubmit = async (data) => {
+    
     const blogData = {
-      title: data.title,
-      description: data.description,
-      image: data.image,
+      title: data.blogTitle,
+      description: data.blogDescription,
+      image: data.blogImage,
       author: {
         name: data.authorName,
         image: data.authorImage
       },
     };
     console.log(blogData)
+    try {
+      const response = await axios.put(`http://localhost:3000/blogs/${id}`, blogData);
+      if(response.status === 200){
+        alert("Blog Edit Successfully")
+        reset()
+        navigate("/")
+      }
+    } catch (error) {
+      console.log(error);
+    }
   };
+
+  
+   
   return (
     <section className="min-h-screen bg-white px-4 py-6 sm:px-6">
       <div className="mx-auto w-full max-w-md">

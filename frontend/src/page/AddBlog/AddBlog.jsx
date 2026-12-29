@@ -1,4 +1,5 @@
 import { useForm } from "react-hook-form";
+import axios from "axios";
 const AddBlog = () => {
   const {
     register,
@@ -6,17 +7,31 @@ const AddBlog = () => {
     formState: { errors },
   } = useForm({});
 
-  const onSubmit = (data) => {
+  const onSubmit = async (data) => {
     const blogData = {
-      title: data.title,
-      description: data.description,
-      image: data.image,
+      title: data.blogTitle,
+      description: data.blogDescription,
+      image: data.blogImage,
       author: {
         name: data.authorName,
-        image: data.authorImage
+        image: data.authorImage,
       },
     };
-    console.log(blogData)
+
+    console.log(blogData);
+
+    try {
+      const response = await axios.post(
+        "http://localhost:3000/blogs/add-post",
+        blogData,
+      );
+
+      if (response.status === 200 || response.status === 201) {
+        alert("Blog Added Successfully!");
+      }
+    } catch (error) {
+      console.error("Server Error:", error.response?.data || error.message);
+    }
   };
   return (
     <section className="min-h-screen bg-white px-4 py-6 sm:px-6">
