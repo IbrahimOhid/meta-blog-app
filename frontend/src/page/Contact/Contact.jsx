@@ -51,28 +51,28 @@ const faqs = [
 
 const Contact = () => {
   return (
-    <main className="bg-white">
+    <main >
       {/* ================= HERO SECTION ================= */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-green-800 via-green-700 to-emerald-600 px-4 py-20 text-white sm:py-24 lg:py-28">
-        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-emerald-300/10 blur-3xl" />
+      <section className="relative overflow-hidden  px-4 py-20  sm:py-24 lg:py-28">
+        <div className="absolute -right-20 -top-24 h-72 w-72 rounded-full  l" />
+        <div className="absolute -bottom-28 -left-20 h-80 w-80 rounded-full " />
 
         <div className="relative mx-auto max-w-7xl text-center">
-          <span className="inline-flex items-center rounded-full border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-green-50 backdrop-blur-sm">
+          <span className="inline-flex items-center rounded-full border   px-4 py-2 text-xs font-semibold uppercase tracking-[0.2em]  backdrop-blur-sm">
             We Are Here For You
           </span>
 
           <h1 className="mt-6 text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            Contact <span className="text-green-200">Us</span>
+            Contact <span className="">Us</span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7 text-green-50/90 sm:text-base">
+          <p className="mx-auto mt-5 max-w-2xl text-sm leading-7  sm:text-base">
             Have a question or need assistance? We are always ready to help. Get
             in touch with our friendly team and let us know how we can support
             you.
           </p>
 
-          <div className="mx-auto mt-8 h-1 w-16 rounded-full bg-green-200" />
+          <div className="mx-auto mt-8 h-1 w-16 rounded-full " />
         </div>
       </section>
 

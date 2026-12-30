@@ -12,3 +12,6 @@
 body {
   font-family: "Work Sans", sans-serif;
 }
+.dark{
+  @apply bg-gray-900 text-white
+}

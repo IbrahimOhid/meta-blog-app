@@ -1,11 +1,12 @@
-import { useEffect, useState} from "react";
+import { useContext, useEffect, useState} from "react";
 import { Link } from "react-router-dom";
 import axios from "axios"
+import { BlogContext } from "../../context/BlogContext";
 
 const BlogList = () => {
   const [blogs, setBlogs] = useState([]);
   const [showBlog, setShowBlog] = useState(6);
-  const [searchTerm] = useState("");
+  const {searchTerm} = useContext(BlogContext)
 
   useEffect(() => {
     const getAllBlogs = async ()=>{

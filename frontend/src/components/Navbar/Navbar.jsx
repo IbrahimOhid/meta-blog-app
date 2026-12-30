@@ -1,8 +1,10 @@
-import { useState } from "react";
+import {  useContext, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { IoIosSearch, IoMdClose } from "react-icons/io";
 import { CiMenuFries } from "react-icons/ci";
 import { FaMoon, FaSun } from "react-icons/fa";
+import { ThemeContext } from "../../context/ThemeContext";
+import BlogProvider, { BlogContext } from "../../context/BlogContext";
 
 const defaultLinks = [
   { label: "Home", path: "/" },
@@ -12,11 +14,19 @@ const defaultLinks = [
 ];
 
 function SearchForm({ placeholder = "Search..." }) {
+  const { searchTerm, setSearchTerm } = useContext(BlogContext);
+  const [inputValue, setInputValue]  = useState("")
+  const handleInputSearch = (e)=>{
+    setInputValue(e.target.value)
+    setSearchTerm(inputValue)
+  }
+  console.log(inputValue)
   return (
     <div className="relative w-full">
       <IoIosSearch className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
       <input
         type="search"
+        onChange={handleInputSearch}
         placeholder={placeholder}
         className="h-12 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 pl-11 text-sm outline-none transition"
       />
@@ -24,11 +34,14 @@ function SearchForm({ placeholder = "Search..." }) {
   );
 }
 
+
+
 export default function Navbar() {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const {darkMode, setDarkMode} = useContext(ThemeContext)
+  
 
-  const toggleDarkMode = () => setIsDarkMode((prev) => !prev);
+
 
   const closeMobileMenu = () => setMobileSidebarOpen(false);
 
@@ -70,16 +83,16 @@ export default function Navbar() {
             {/* Desktop Dark Mode */}
             <div
               className={`flex h-8 w-14 items-center rounded-full bg-[#E8E8EA] p-1 transition-colors duration-300 ${
-                isDarkMode ? "justify-end" : "justify-start"
+                darkMode ? "justify-end" : "justify-start"
               }`}
             >
               <button
                 type="button"
-                onClick={toggleDarkMode}
+                onClick={() => setDarkMode((darkMode) => !darkMode)}
                 aria-label="Toggle dark mode"
                 className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-md cursor-pointer"
               >
-                {isDarkMode ? (
+                {darkMode ? (
                   <FaMoon className="text-gray-500" />
                 ) : (
                   <FaSun className="text-yellow-500" />
@@ -93,16 +106,16 @@ export default function Navbar() {
             {/* Mobile & Tablet Dark Mode */}
             <div
               className={`flex h-8 w-14 items-center rounded-full bg-[#E8E8EA] p-1 transition-colors duration-300 ${
-                isDarkMode ? "justify-end" : "justify-start"
+                darkMode ? "justify-end" : "justify-start"
               }`}
             >
               <button
                 type="button"
-                onClick={toggleDarkMode}
+                onClick={() => setDarkMode((darkMode) => !darkMode)}
                 aria-label="Toggle dark mode"
                 className="flex h-6 w-6 items-center justify-center rounded-full bg-white shadow-md cursor-pointer"
               >
-                {isDarkMode ? (
+                {darkMode ? (
                   <FaMoon className="text-gray-500" />
                 ) : (
                   <FaSun className="text-yellow-500" />
@@ -162,7 +175,6 @@ export default function Navbar() {
           {/* Search */}
           <SearchForm placeholder="Search..." />
 
-
           {/* Navigation Links */}
           <ul className="flex flex-col gap-3">
             {defaultLinks.map(({ label, path }) => (
@@ -179,8 +191,7 @@ export default function Navbar() {
                         className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[17px] ${
                           isActive ? " text-blue-500" : " text-gray-500"
                         }`}
-                      >
-                      </span>
+                      ></span>
 
                       <span className="min-w-0 flex-1 truncate text-[17px] font-bold sm:text-lg">
                         {label}

@@ -63,10 +63,10 @@ const AboutUs = () => {
       {/* about us */}
       <div className="grid grid-cols-1 md:grid-cols-2 items-center gap-8">
         <div className="max-w-lg">
-          <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+          <h2 className="text-3xl font-extrabold  sm:text-4xl">
             About Us
           </h2>
-          <p className="mt-4 text-gray-600 text-lg">
+          <p className="mt-4  text-lg">
             Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed quis
             eros at lacus feugiat hendrerit sed ut tortor. Suspendisse et magna
             quis elit efficitur consequat. Mauris eleifend velit a pretium
